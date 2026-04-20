@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>🐚 Terminal Web · Guía de Sistemas Operativos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: #0a0e1a;
+            font-family: 'Fira Code', 'Cascadia Code', 'Courier New', monospace;
+            padding: 16px;
+            min-height: 100vh;
+        }
+
+        .terminal-window {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #0c0f1c;
+            border-radius: 12px;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.15);
+            border: 1px solid #2a3a3a;
+            overflow: hidden;
+        }
+
+        .terminal-bar {
+            background: #1a1f2e;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            border-bottom: 1px solid #2a3a3a;
+        }
+        .terminal-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        .term-btn {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        .term-btn.red { background: #ff5f56; }
+        .term-btn.yellow { background: #ffbd2e; }
+        .term-btn.green { background: #27c93f; }
+        .terminal-title {
+            color: #9aaebf;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+        }
+        .search-area {
+            display: flex;
+            gap: 6px;
+            background: #0a0e1a;
+            padding: 4px 12px;
+            border-radius: 24px;
+            border: 1px solid #2a3a3a;
+        }
+        .search-area input {
+            background: transparent;
+            border: none;
+            color: #c3e88d;
+            font-family: monospace;
+            font-size: 0.8rem;
+            outline: none;
+            width: 140px;
+        }
+        .search-area input::placeholder { color: #5a6e6e; }
+        .search-area button {
+            background: none;
+            border: none;
+            color: #7cb342;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .help-icon, .checklist-icon {
+            background: #1a2a2a;
+            border: 1px solid #2a3a3a;
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            color: #c3e88d;
+        }
+
+        .tree-panel {
+            background: #0c0f1c;
+            padding: 1rem;
+            overflow-x: auto;
+            overflow-y: auto;
+            max-height: 70vh;
+            -webkit-overflow-scrolling: touch;
+        }
+        .tree-container {
+            font-family: 'Fira Code', 'Courier New', monospace;
+            font-size: clamp(0.7rem, 4vw, 0.85rem);
+            line-height: 1.5;
+            white-space: pre;
+            color: #ffcb6b;
+        }
+        .tree-line {
+            display: block;
+            white-space: pre;
+        }
+        .node-link {
+            color: #89ddff;
+            text-decoration: none;
+            font-weight: 500;
+            background: #1a2a2a;
+            padding: 2px 6px;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: 0.1s;
+            display: inline-block;
+        }
+        .node-link:active {
+            background: #7cb342;
+            color: #0c0f1c;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+        .modal-card {
+            background: #0c0f1c;
+            border: 1px solid #7cb342;
+            border-radius: 16px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 20px rgba(0,255,0,0.2);
+        }
+        .modal-header {
+            background: #1a1f2e;
+            padding: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #2a3a3a;
+        }
+        .modal-header h3 {
+            color: #7cb342;
+            font-size: 1rem;
+        }
+        .close-modal {
+            background: none;
+            border: none;
+            color: #ffaa66;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        .modal-body {
+            padding: 1rem;
+            overflow-y: auto;
+            flex: 1;
+            color: #c3e88d;
+            background: #0c0f1c;
+            font-family: monospace;
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+        .modal-footer {
+            padding: 10px;
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            border-top: 1px solid #2a3a3a;
+            background: #0b0f17;
+        }
+        .btn-study {
+            background: #1a3a2a;
+            border: 1px solid #7cb342;
+            color: #c3e88d;
+            padding: 6px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-family: monospace;
+        }
+        .btn-sec {
+            background: #1a2a2a;
+            border: 1px solid #5a6e6e;
+            color: #c3e88d;
+            padding: 6px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 10px 0;
+            padding: 6px 8px;
+            background: #0b0f17;
+            border-radius: 12px;
+            font-family: monospace;
+            font-size: 0.85rem;
+        }
+        .checklist-item input {
+            width: 20px;
+            height: 20px;
+            accent-color: #7cb342;
+            cursor: pointer;
+        }
+        .checklist-item label {
+            flex: 1;
+            color: #c3e88d;
+            cursor: pointer;
+        }
+        .checked-label {
+            text-decoration: line-through;
+            color: #6a7a6a;
+        }
+        .reset-checklist {
+            background: #2a1e1e;
+            border: 1px solid #8b5a2b;
+            color: #ffaa66;
+            padding: 8px;
+            border-radius: 24px;
+            width: 100%;
+            margin-top: 20px;
+            cursor: pointer;
+            font-family: monospace;
+        }
+
+        .fab-checklist {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #1a3a2a;
+            border: 1px solid #7cb342;
+            border-radius: 60px;
+            padding: 12px 20px;
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            z-index: 99;
+            color: #c3e88d;
+            font-family: monospace;
+        }
+
+        .terminal-footer {
+            text-align: center;
+            font-size: 0.7rem;
+            padding: 0.8rem;
+            border-top: 1px solid #2a3a3a;
+            color: #5a6e6e;
+            background: #0b0f17;
+        }
+
+        @media (max-width: 700px) {
+            body { padding: 8px; }
+            .terminal-bar { flex-direction: column; align-items: stretch; }
+            .search-area { width: 100%; }
+            .search-area input { width: auto; }
+            .fab-checklist { padding: 8px 16px; font-size: 0.8rem; }
+            .tree-panel { padding: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="terminal-window">
+    <div class="terminal-bar">
+        <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <div class="terminal-buttons">
+                <div class="term-btn red"></div>
+                <div class="term-btn yellow"></div>
+                <div class="term-btn green"></div>
+            </div>
+            <div class="terminal-title">🐚 developer@terminal:~/sistemas_operativos</div>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+            <div class="search-area">
+                <input type="text" id="searchInput" placeholder="buscar concepto...">
+                <button id="searchBtn">🔍</button>
+            </div>
+            <div class="checklist-icon" id="openChecklistBtn">📋 Progreso</div>
+            <div class="help-icon" id="helpBtn">❔ help</div>
+        </div>
+    </div>
+
+    <div class="tree-panel">
+        <div class="tree-container" id="treeContainer">
+            <pre id="treeRender" style="margin:0; font-family: inherit;"></pre>
+        </div>
+    </div>
+
+    <div class="terminal-footer">
+        🧠 Hecho en Venezuela · Desarrollado por Gerard Sieveres | Desliza horizontalmente para ver todo el árbol
+    </div>
+</div>
+
+<div id="conceptModal" class="modal">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3 id="modalTitle">📘 concepto</h3>
+            <button class="close-modal" id="closeModalBtn">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+        <div class="modal-footer">
+            <button id="modalMarkStudied" class="btn-study">✔️ marcar estudiado</button>
+            <button id="modalCloseFooter" class="btn-sec">cerrar</button>
+        </div>
+    </div>
+</div>
+
+<div id="checklistModal" class="modal">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3>📋 Mi progreso de estudio</h3>
+            <button class="close-modal" id="closeChecklistModalBtn">&times;</button>
+        </div>
+        <div class="modal-body" id="checklistModalBody">
+            <div id="checklistContainer"></div>
+            <button id="resetChecklistBtn" class="reset-checklist">⟳ Reiniciar todo el progreso</button>
+        </div>
+    </div>
+</div>
+
+<button class="fab-checklist" id="fabChecklistBtn">📋 Progreso</button>
+
+<script>
+// --------------------------------------------------------------
+// ÁRBOL: SISTEMAS OPERATIVOS (estructura completa)
+// --------------------------------------------------------------
+const fullTree = `SISTEMAS OPERATIVOS
+│
+├── 1. DEFINICIÓN Y FUNCIONES
+│   ├── ¿Qué es un SO?
+│   ├── Funciones principales
+│   │   ├── Gestión de procesos
+│   │   ├── Gestión de memoria
+│   │   ├── Gestión de archivos
+│   │   ├── Gestión de E/S
+│   │   └── Seguridad y protección
+│   └── Tipos de SO
+│       ├── Monotarea / Multitarea
+│       ├── Monousuario / Multiusuario
+│       ├── Tiempo real
+│       └── Distribuido
+│
+├── 2. FAMILIAS PRINCIPALES
+│   │
+│   ├── Windows
+│   │   ├── Historia (Windows 1.0 → 11)
+│   │   ├── NT Kernel
+│   │   ├── Sistema de archivos (NTFS)
+│   │   ├── Comandos básicos (CMD, PowerShell)
+│   │   └── Registro de Windows
+│   │
+│   ├── Linux
+│   │   ├── Kernel Linux
+│   │   ├── Distribuciones (Ubuntu, Debian, Fedora, Arch)
+│   │   ├── Sistema de archivos (ext4, XFS)
+│   │   ├── Shell (Bash, Zsh)
+│   │   └── Comandos esenciales (ls, cd, grep, chmod)
+│   │
+│   ├── macOS
+│   │   ├── Kernel XNU (basado en Mach y BSD)
+│   │   ├── Sistema de archivos (APFS)
+│   │   ├── Terminal (Zsh por defecto)
+│   │   └── Diferencias con Linux
+│   │
+│   └── Unix
+│       ├── Historia (AT&T, BSD)
+│       ├── Filosofía "todo es un archivo"
+│       └── Influencia en Linux y macOS
+│
+├── 3. CONCEPTOS FUNDAMENTALES
+│   │
+│   ├── Procesos e hilos
+│   │   ├── PCB (Process Control Block)
+│   │   ├── Estados (nuevo, listo, ejecución, bloqueado, terminado)
+│   │   ├── Planificación (FCFS, Round Robin, Prioridades)
+│   │   └── Hilos (lightweight processes)
+│   │
+│   ├── Memoria
+│   │   ├── Memoria virtual
+│   │   ├── Paginación y segmentación
+│   │   ├── Swap
+│   │   └── Caché y RAM
+│   │
+│   ├── Sistema de archivos
+│   │   ├── Inodos
+│   │   ├── Permisos (lectura, escritura, ejecución)
+│   │   ├── Estructura jerárquica
+│   │   └── Puntos de montaje
+│   │
+│   └── Entrada/Salida
+│       ├── Controladores (drivers)
+│       ├── Buffers y spooling
+│       └── Interrupciones y DMA
+│
+├── 4. COMANDOS ÚTILES (multiplataforma)
+│   ├── Navegación: cd, pwd, ls / dir
+│   ├── Archivos: cp, mv, rm, mkdir
+│   ├── Permisos: chmod, chown
+│   ├── Procesos: ps, top / tasklist
+│   └── Red: ping, netstat, ipconfig / ifconfig
+│
+└── 5. SEGURIDAD Y ADMINISTRACIÓN
+    ├── Usuarios y grupos
+    ├── Políticas de contraseñas
+    ├── Firewalls y antivirus
+    └── Copias de seguridad y recuperación`;
+
+// --------------------------------------------------------------
+// DICCIONARIO DE EXPLICACIONES (completo)
+// --------------------------------------------------------------
+const explanations = {
+    "SISTEMAS OPERATIVOS": "Conjunto de programas que gestionan el hardware y proporcionan servicios a las aplicaciones. Es el intermediario entre el usuario y la máquina.",
+    "DEFINICIÓN Y FUNCIONES": "Sección que explica qué es un sistema operativo y cuáles son sus tareas esenciales.",
+    "¿Qué es un SO?": "Software base que administra los recursos del ordenador y permite ejecutar otros programas. Ejemplos: Windows, Linux, macOS.",
+    "Funciones principales": "Gestión de procesos, memoria, archivos, dispositivos de E/S y seguridad.",
+    "Gestión de procesos": "Controla la creación, ejecución y terminación de procesos, así como la planificación de la CPU.",
+    "Gestión de memoria": "Asigna y libera espacio en RAM, implementa memoria virtual y protege el espacio de cada proceso.",
+    "Gestión de archivos": "Organiza, almacena y recupera datos en sistemas de archivos (NTFS, ext4, APFS).",
+    "Gestión de E/S": "Maneja la comunicación con periféricos mediante controladores (drivers) y buffers.",
+    "Seguridad y protección": "Controla el acceso a recursos mediante usuarios, permisos y políticas de seguridad.",
+    "Tipos de SO": "Clasificación según capacidad de tareas, usuarios, tiempo real o distribución.",
+    "Monotarea / Multitarea": "Monotarea: ejecuta un solo proceso a la vez. Multitarea: varios procesos concurrentemente.",
+    "Monousuario / Multiusuario": "Monousuario: solo un usuario a la vez. Multiusuario: varios usuarios simultáneos.",
+    "Tiempo real": "Garantiza tiempos de respuesta deterministas, usado en sistemas embebidos y control industrial.",
+    "Distribuido": "Coordina múltiples ordenadores independientes que se presentan como un único sistema.",
+    "FAMILIAS PRINCIPALES": "Windows, Linux, macOS y Unix: los sistemas operativos más importantes.",
+    "Windows": "SO de Microsoft, interfaz gráfica dominante en ordenadores personales. Usa kernel NT.",
+    "Historia (Windows 1.0 → 11)": "Desde 1985 hasta la actualidad, con versiones icónicas como Windows 95, XP, 7, 10 y 11.",
+    "NT Kernel": "Núcleo de Windows desde NT 3.1. Soporta multiprocesamiento simétrico y seguridad.",
+    "Sistema de archivos (NTFS)": "New Technology File System. Soporta permisos, compresión, cifrado y grandes volúmenes.",
+    "Comandos básicos (CMD, PowerShell)": "CMD: shell heredado. PowerShell: shell moderno orientado a objetos.",
+    "Registro de Windows": "Base de datos jerárquica que almacena configuración del sistema y aplicaciones.",
+    "Linux": "SO de código abierto basado en Unix. Kernel creado por Linus Torvalds (1991).",
+    "Kernel Linux": "Núcleo monolítico modular que gestiona hardware, procesos, memoria y archivos.",
+    "Distribuciones (Ubuntu, Debian, Fedora, Arch)": "Variantes que empaquetan el kernel con herramientas y gestores de paquetes.",
+    "Sistema de archivos (ext4, XFS)": "ext4: predeterminado en muchas distros. XFS: escalable, para servidores.",
+    "Shell (Bash, Zsh)": "Bash: shell estándar. Zsh: más moderno, con autocompletado y temas.",
+    "Comandos esenciales (ls, cd, grep, chmod)": "ls (listar), cd (cambiar directorio), grep (buscar texto), chmod (cambiar permisos).",
+    "macOS": "SO de Apple para sus ordenadores. Basado en Darwin (kernel XNU).",
+    "Kernel XNU (basado en Mach y BSD)": "Núcleo híbrido que combina el microkernel Mach con servicios de BSD.",
+    "Sistema de archivos (APFS)": "Apple File System. Optimizado para SSDs, soporta instantáneas y cifrado fuerte.",
+    "Terminal (Zsh por defecto)": "Desde macOS Catalina, Zsh es el shell predeterminado. Incluye comandos Unix.",
+    "Diferencias con Linux": "macOS es propietario, con interfaz gráfica integrada, mientras Linux es código abierto y modular.",
+    "Unix": "Familia de SO desarrollada en AT&T Bell Labs (1969). Base de Linux y macOS.",
+    "Historia (AT&T, BSD)": "Unix original (AT&T) y derivados BSD (Berkeley). Influencia clave en sistemas modernos.",
+    "Filosofía \"todo es un archivo\"": "Dispositivos, procesos y comunicación se representan como archivos, simplificando la interacción.",
+    "Influencia en Linux y macOS": "Linux es un clon de Unix; macOS tiene base BSD. Muchas herramientas y filosofías son comunes.",
+    "CONCEPTOS FUNDAMENTALES": "Procesos, memoria, sistema de archivos y E/S: pilares de cualquier SO.",
+    "Procesos e hilos": "Un proceso es un programa en ejecución. Los hilos son subtareas ligeras dentro de un proceso.",
+    "PCB (Process Control Block)": "Estructura de datos que contiene información de cada proceso (ID, estado, contador de programa, etc.).",
+    "Estados (nuevo, listo, ejecución, bloqueado, terminado)": "Ciclo de vida de un proceso.",
+    "Planificación (FCFS, Round Robin, Prioridades)": "Algoritmos para asignar la CPU: primero en llegar, turnos circulares, por prioridad.",
+    "Hilos (lightweight processes)": "Comparten recursos del proceso padre, permitiendo paralelismo más eficiente.",
+    "Memoria": "Recurso crítico gestionado por el SO mediante técnicas de virtualización y asignación dinámica.",
+    "Memoria virtual": "Utiliza espacio en disco para extender la RAM aparente, mediante paginación.",
+    "Paginación y segmentación": "Paginación: divide memoria en páginas fijas. Segmentación: divisiones lógicas de tamaño variable.",
+    "Swap": "Espacio en disco usado como memoria virtual. Movimiento de páginas entre RAM y disco.",
+    "Caché y RAM": "Caché: memoria rápida cerca de la CPU. RAM: memoria principal volátil.",
+    "Sistema de archivos": "Organización lógica de almacenamiento en discos. Define estructura, metadatos y permisos.",
+    "Inodos": "Estructura que almacena metadatos de un archivo (tamaño, permisos, ubicación de bloques).",
+    "Permisos (lectura, escritura, ejecución)": "Control de acceso: r (read), w (write), x (execute) para propietario, grupo y otros.",
+    "Estructura jerárquica": "Árbol de directorios (carpetas) desde la raíz (/ en Unix, C:\\ en Windows).",
+    "Puntos de montaje": "Directorio donde se accede a un sistema de archivos externo (partición, USB, etc.).",
+    "Entrada/Salida": "Comunicación con periféricos mediante controladores y gestión de interrupciones.",
+    "Controladores (drivers)": "Software que traduce órdenes del SO a comandos específicos del hardware.",
+    "Buffers y spooling": "Buffers: almacenamiento temporal. Spooling: cola de trabajos de impresión.",
+    "Interrupciones y DMA": "Interrupciones: señales del hardware al CPU. DMA: acceso directo a memoria sin CPU.",
+    "COMANDOS ÚTILES (multiplataforma)": "Comandos esenciales para navegar, gestionar archivos y procesos.",
+    "Navegación: cd, pwd, ls / dir": "cd (cambiar directorio), pwd (mostrar ruta actual), ls (listar en Unix), dir (listar en Windows).",
+    "Archivos: cp, mv, rm, mkdir": "Copiar, mover/renombrar, eliminar, crear directorio.",
+    "Permisos: chmod, chown": "chmod: cambiar permisos. chown: cambiar propietario (Unix/Linux).",
+    "Procesos: ps, top / tasklist": "ps (ver procesos), top (monitor dinámico), tasklist (Windows).",
+    "Red: ping, netstat, ipconfig / ifconfig": "ping (test conectividad), netstat (estadísticas red), ipconfig/ifconfig (configuración IP).",
+    "SEGURIDAD Y ADMINISTRACIÓN": "Gestión de usuarios, políticas, protección y respaldos.",
+    "Usuarios y grupos": "Identidades con permisos asignados. Los grupos facilitan la administración colectiva.",
+    "Políticas de contraseñas": "Reglas de complejidad, caducidad y reutilización para mejorar seguridad.",
+    "Firewalls y antivirus": "Firewall: filtra tráfico de red. Antivirus: detecta y elimina malware.",
+    "Copias de seguridad y recuperación": "Respaldo de datos y procedimientos para restaurar el sistema tras fallos."
+};
+
+function getExplanation(node) {
+    let clean = node.trim();
+    if (explanations[clean]) return explanations[clean];
+    const lower = clean.toLowerCase();
+    for (let key in explanations) {
+        if (lower.includes(key.toLowerCase()) || key.toLowerCase().includes(lower)) {
+            return explanations[key];
+        }
+    }
+    return `📘 "${node}" es un concepto fundamental en sistemas operativos. Puedes consultar la documentación oficial para más detalles.`;
+}
+
+// --------------------------------------------------------------
+// RENDER DEL ÁRBOL (con enlaces clickeables)
+// --------------------------------------------------------------
+function renderTree() {
+    const container = document.getElementById('treeRender');
+    container.innerHTML = '';
+    const lines = fullTree.split('\n');
+    for (let line of lines) {
+        const match = line.match(/^([│├└─\s]*)(.*)$/);
+        const prefix = match[1];
+        const nodeText = match[2].trim();
+        if (!nodeText || line.match(/^[│├└─\s]+$/)) {
+            container.appendChild(document.createTextNode(line + '\n'));
+            continue;
+        }
+        const span = document.createElement('span');
+        span.style.display = 'block';
+        span.style.whiteSpace = 'pre';
+        const prefixSpan = document.createElement('span');
+        prefixSpan.textContent = prefix;
+        const link = document.createElement('a');
+        link.className = 'node-link';
+        link.textContent = nodeText;
+        link.href = '#';
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
+            showExplanationModal(nodeText);
+        });
+        span.appendChild(prefixSpan);
+        span.appendChild(link);
+        container.appendChild(span);
+        container.appendChild(document.createTextNode('\n'));
+    }
+}
+
+// --------------------------------------------------------------
+// MODAL EXPLICACIÓN
+// --------------------------------------------------------------
+let currentConcept = "";
+const modal = document.getElementById('conceptModal');
+const modalTitle = document.getElementById('modalTitle');
+const modalBody = document.getElementById('modalBody');
+function showExplanationModal(concept) {
+    currentConcept = concept;
+    modalTitle.innerText = `📘 ${concept}`;
+    modalBody.innerText = getExplanation(concept);
+    modal.style.display = 'flex';
+}
+function closeModal() { modal.style.display = 'none'; }
+
+// --------------------------------------------------------------
+// CHECKLIST (progreso)
+// --------------------------------------------------------------
+const conceptosClave = [
+    "¿Qué es un SO?", "Funciones principales", "Tipos de SO",
+    "Windows", "Linux", "macOS", "Unix",
+    "Procesos e hilos", "Memoria virtual", "Sistema de archivos",
+    "Comandos esenciales (ls, cd, grep, chmod)", "Seguridad y administración"
+];
+let checklist = {};
+function loadChecklist() {
+    const stored = localStorage.getItem("soChecklist");
+    if (stored) checklist = JSON.parse(stored);
+    else conceptosClave.forEach(c => checklist[c] = false);
+}
+function saveChecklist() { localStorage.setItem("soChecklist", JSON.stringify(checklist)); }
+function renderChecklist() {
+    const container = document.getElementById('checklistContainer');
+    if (!container) return;
+    container.innerHTML = "";
+    for (let c of conceptosClave) {
+        const div = document.createElement('div');
+        div.className = 'checklist-item';
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = checklist[c] || false;
+        cb.addEventListener('change', (e) => {
+            checklist[c] = e.target.checked;
+            saveChecklist();
+            renderChecklist();
+        });
+        const label = document.createElement('label');
+        label.textContent = c;
+        if (checklist[c]) label.classList.add('checked-label');
+        div.appendChild(cb);
+        div.appendChild(label);
+        container.appendChild(div);
+    }
+}
+function markCurrentAsStudied() {
+    let found = conceptosClave.find(c => currentConcept.includes(c) || c.includes(currentConcept));
+    if (found) {
+        checklist[found] = true;
+        saveChecklist();
+        renderChecklist();
+        modalBody.innerHTML += `<br><span style="color:#7cb342;">✅ Marcado "${found}" como estudiado</span>`;
+        setTimeout(() => { modalBody.innerText = getExplanation(currentConcept); }, 1500);
+    } else {
+        alert(`"${currentConcept}" no está en el checklist, pero puedes estudiarlo igual.`);
+    }
+}
+
+// --------------------------------------------------------------
+// MODAL CHECKLIST
+// --------------------------------------------------------------
+const checklistModal = document.getElementById('checklistModal');
+function openChecklistModal() {
+    renderChecklist();
+    checklistModal.style.display = 'flex';
+}
+function closeChecklistModal() { checklistModal.style.display = 'none'; }
+
+// --------------------------------------------------------------
+// BÚSQUEDA
+// --------------------------------------------------------------
+function searchNode() {
+    const query = document.getElementById('searchInput').value.trim().toLowerCase();
+    if (!query) return;
+    const links = document.querySelectorAll('.node-link');
+    for (let link of links) {
+        if (link.textContent.toLowerCase().includes(query)) {
+            link.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            link.style.backgroundColor = '#7cb342';
+            link.style.color = '#0c0f1c';
+            setTimeout(() => {
+                link.style.backgroundColor = '';
+                link.style.color = '';
+            }, 1500);
+            showExplanationModal(link.textContent);
+            return;
+        }
+    }
+    if (explanations[query] || Object.keys(explanations).some(k => k.toLowerCase().includes(query))) {
+        showExplanationModal(query);
+    } else {
+        alert("Concepto no encontrado. Prueba con: proceso, kernel, Linux, memoria virtual, etc.");
+    }
+}
+
+// --------------------------------------------------------------
+// INICIALIZACIÓN
+// --------------------------------------------------------------
+window.onload = () => {
+    renderTree();
+    loadChecklist();
+
+    window.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+        if (e.target === checklistModal) closeChecklistModal();
+    });
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('modalCloseFooter').addEventListener('click', closeModal);
+    document.getElementById('modalMarkStudied').addEventListener('click', markCurrentAsStudied);
+    document.getElementById('openChecklistBtn').addEventListener('click', openChecklistModal);
+    document.getElementById('fabChecklistBtn').addEventListener('click', openChecklistModal);
+    document.getElementById('closeChecklistModalBtn').addEventListener('click', closeChecklistModal);
+    document.getElementById('resetChecklistBtn').addEventListener('click', () => {
+        if (confirm("¿Reiniciar todo el progreso?")) {
+            conceptosClave.forEach(c => checklist[c] = false);
+            saveChecklist();
+            renderChecklist();
+        }
+    });
+    document.getElementById('searchBtn').addEventListener('click', searchNode);
+    document.getElementById('searchInput').addEventListener('keypress', (e) => { if (e.key === 'Enter') searchNode(); });
+    document.getElementById('helpBtn').addEventListener('click', () => {
+        alert("🐚 Terminal de estudio de Sistemas Operativos:\n• Haz clic en cualquier nodo verde para ver su definición.\n• Usa el botón 'Progreso' para ver tu checklist.\n• Desliza horizontalmente para ver todo el árbol.\n• Busca conceptos con el campo de búsqueda.");
+    });
+};
+</script>
+</body>
+</html>
